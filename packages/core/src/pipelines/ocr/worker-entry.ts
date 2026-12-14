@@ -7,7 +7,6 @@ import { attachWorkerMessageHandler } from "../../worker/entry";
 import { sourcePayloadToMat, ensureServedFromHttp } from "../../platform/worker";
 import type { OcrPipelineRunnerOptions } from "./core";
 import { OcrPipelineRunner } from "./core";
-import type { OcrRuntimeParamsInput } from "./runtime-params";
 import type { ImageSource } from "../../platform/browser";
 
 function createPaddleOCRWorkerMessageHandler() {
@@ -34,7 +33,7 @@ function createPaddleOCRWorkerMessageHandler() {
     // Always a batch: the client normalizes a single source into a one-element
     // array before transferring, so the worker always returns an array 1:1.
     const sources = payload.sources as ImageSource[];
-    return ocr.predict(sources, (payload.params || {}) as OcrRuntimeParamsInput);
+    return ocr.predict(sources, payload.params || {});
   }
 
   async function handleDispose() {

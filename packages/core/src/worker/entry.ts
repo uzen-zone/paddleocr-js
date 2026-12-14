@@ -14,7 +14,7 @@ interface WorkerLikeScope {
 
 export function attachWorkerMessageHandler(
   handleMessage: MessageHandler,
-  workerScope: WorkerLikeScope = self as unknown as WorkerLikeScope
+  workerScope: WorkerLikeScope = self
 ): void {
   workerScope.onmessage = (event: MessageEvent) => {
     const message = event.data as unknown;

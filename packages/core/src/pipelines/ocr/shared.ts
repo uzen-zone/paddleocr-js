@@ -263,9 +263,9 @@ function overlayPipelineRuntimeDefaults(
   for (const key of Object.keys(explicit) as Array<keyof PipelineRuntimeDefaults>) {
     const value = explicit[key];
     if (value === undefined) continue;
-    next[key as string] = value as unknown;
+    next[key as string] = value;
   }
-  return next as PipelineRuntimeDefaults;
+  return next;
 }
 
 function readExplicitPipelineRuntimeDefaults(
@@ -824,7 +824,7 @@ export function resolvePaddleOCROptions(options: Record<string, unknown> = {}): 
   assertKnownCreateOptions(options);
   return {
     pipelineConfig: resolveConstructionOptions(options),
-    ortOptions: normalizeOrtOptions((options.ortOptions || {}) as OrtOptions)
+    ortOptions: normalizeOrtOptions(options.ortOptions || {})
   };
 }
 

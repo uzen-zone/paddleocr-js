@@ -15,14 +15,14 @@ async function getOpenCv(): Promise<{ cv: OpenCv }> {
   } else {
     const mod = cvModule as { Mat?: unknown; onRuntimeInitialized?: () => void };
     if (mod.Mat) {
-      cv = cvModule as OpenCv;
+      cv = cvModule;
     } else {
       await new Promise<void>((resolve) => {
         mod.onRuntimeInitialized = () => {
           resolve();
         };
       });
-      cv = cvModule as OpenCv;
+      cv = cvModule;
     }
   }
   return { cv };

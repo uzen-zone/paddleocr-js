@@ -57,7 +57,7 @@ export async function renderSideBySideToImageBitmap(
   options: SideBySideOptions
 ): Promise<ImageBitmap> {
   const canvas = renderSideBySideToCanvas(image, result, options);
-  return createImageBitmap(canvas as ImageBitmapSource);
+  return createImageBitmap(canvas);
 }
 
 export async function renderSideBySideToBlob(

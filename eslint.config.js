@@ -41,6 +41,22 @@ export default tseslint.config(
     }
   },
   {
+    files: ["**/*.ts"],
+    plugins: { "@typescript-eslint": tseslint.plugin },
+    rules: {
+      // `_`-prefixed identifiers are the conventional way to mark a required
+      // but intentionally unused parameter (e.g. parse*ModelConfigText stubs).
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_"
+        }
+      ]
+    }
+  },
+  {
     files: ["demo/**/*.js", "*.config.{js,ts}", "packages/**/*.config.*"],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node }

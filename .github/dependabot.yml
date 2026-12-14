@@ -1,54 +1,56 @@
 version: 2
 updates:
-  # Root workspace: dev tooling (eslint, vitest, prettier, …) and the
-  # transitively installed vite that satisfies vitest's peer range.
+  # npm workspaces: Dependabot reads every manifest below the root from this
+  # single entry, so do not add per-workspace entries — they open duplicate
+  # PRs for the same line in demo/ and packages/core/.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
     groups:
-      dev-dependencies:
+      # Patches and minors are safe to batch.
+      dev-minor-patch:
         dependency-type: "development"
+        update-types: ["minor", "patch"]
         patterns:
           - "*"
-      production-dependencies:
+      production-minor-patch:
         dependency-type: "production"
+        update-types: ["minor", "patch"]
         patterns:
           - "*"
-
-  # The published SDK. Same grouping so a CSS/JS/YAML bump does not open
-  # one PR per transitive advisory.
-  - package-ecosystem: "npm"
-    directory: "/packages/core"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    groups:
-      dev-dependencies:
-        dependency-type: "development"
+      # Majors are grouped on their own so a risky one cannot block the batch
+      # above, and so reviewing them is a deliberate decision.
+      majors:
+        update-types: ["major"]
         patterns:
           - "*"
-      production-dependencies:
-        dependency-type: "production"
-        patterns:
-          - "*"
-
-  # The demo app.
-  - package-ecosystem: "npm"
-    directory: "/demo"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-    groups:
-      dev-dependencies:
-        dependency-type: "development"
-        patterns:
-          - "*"
-      production-dependencies:
-        dependency-type: "production"
-        patterns:
-          - "*"
+    ignore:
+      # Each of these needs a real migration, not a version number change:
+      # - typescript 7 is the native compiler and typescript-eslint still peers
+      #   on <6.1.0, which leaves two compilers in one workspace;
+      # - vite 8 switches to rolldown and breaks the worker asset emission in
+      #   packages/core/vite.config.ts;
+      # - vite-plugin-dts 5 follows that vite jump;
+      # - the last two ship in the published bundle and change the wasm/parser
+      #   behaviour consumers depend on.
+      # See #31 for the evidence.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite-plugin-dts"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@techstark/opencv-js"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "js-yaml"
+        update-types: ["version-update:semver-major"]
+      # onnxruntime-web is version-locked to the ORT build baked into the
+      # worker (INLINED_ORT_VERSION). Patch releases are fine; a minor bump
+      # moves the wasm ABI and breaks consumers pinned via wasmPaths.
+      - dependency-name: "onnxruntime-web"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   # Keep the workflow actions current.
   - package-ecosystem: "github-actions"

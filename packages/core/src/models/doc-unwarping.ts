@@ -50,7 +50,6 @@ interface PreprocessResult {
 }
 
 export function parseDocUnwarpingModelConfigText(_text?: string): DocUnwarpingModelConfig {
-  void _text;
   return { ...DEFAULT_DOC_UNWARPING_MODEL_CONFIG };
 }
 

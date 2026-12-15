@@ -558,11 +558,9 @@ function getExplicitModelSelection(options: Record<string, unknown>): {
 
   for (const role of OCR_MODEL_ROLES) {
     const modelName = readAliasedOption(options, role.nameAliases, role.nameLabel) as
-      | string
-      | undefined;
+      string | undefined;
     const asset = readAliasedOption(options, role.assetAliases, role.assetLabel) as
-      | ModelAsset
-      | undefined;
+      ModelAsset | undefined;
 
     if (modelName !== undefined) {
       modelSelection[role.selectionKey] = modelName;
@@ -592,8 +590,7 @@ function resolveBaseModelSelection(
   includeDefaultBase = false
 ): Readonly<PipelineModelSelection> | null {
   const ocrVersion = readAliasedOption(options, ["ocrVersion", "ocr_version"], "ocrVersion") as
-    | string
-    | undefined;
+    string | undefined;
   if (!options.lang && !ocrVersion) {
     return includeDefaultBase ? DEFAULT_MODEL_SELECTION : null;
   }

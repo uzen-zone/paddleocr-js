@@ -32,7 +32,11 @@ updates:
       #   on <6.1.0, which leaves two compilers in one workspace;
       # - vite 8 switches to rolldown and breaks the worker asset emission in
       #   packages/core/vite.config.ts;
-      # - vite-plugin-dts 5 follows that vite jump;
+      # - vite-plugin-dts 5 follows that vite jump, and even the 1.x minors are
+      #   not safe: 1.7.3 imports `@microsoft/api-extractor/lib/collector/
+      #   Collector.js`, which no longer exists in api-extractor 7.61 (the
+      #   version `^7.33.5` resolves to), so `build:sdk` dies with
+      #   ERR_MODULE_NOT_FOUND;
       # - the last two ship in the published bundle and change the wasm/parser
       #   behaviour consumers depend on.
       # See #31 for the evidence.
@@ -41,7 +45,7 @@ updates:
       - dependency-name: "vite"
         update-types: ["version-update:semver-major"]
       - dependency-name: "vite-plugin-dts"
-        update-types: ["version-update:semver-major"]
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
       - dependency-name: "@techstark/opencv-js"
         update-types: ["version-update:semver-major"]
       - dependency-name: "js-yaml"

@@ -516,33 +516,31 @@ export class OcrPipelineRunner {
     const requestedBackend =
       (this.options.ortOptions as NormalizedOrtOptions | undefined)?.backend ?? "auto";
 
-    const results: OcrResult[] = partials.map(
-      (p): OcrResult => ({
-        image: p.image,
-        items: p.items,
-        ...(p.docOrientation || p.docUnwarping
-          ? {
-              preprocessing: {
-                ...(p.docOrientation ? { docOrientation: p.docOrientation } : {}),
-                ...(p.docUnwarping ? { docUnwarping: p.docUnwarping } : {})
-              }
+    const results: OcrResult[] = partials.map((p): OcrResult => ({
+      image: p.image,
+      items: p.items,
+      ...(p.docOrientation || p.docUnwarping
+        ? {
+            preprocessing: {
+              ...(p.docOrientation ? { docOrientation: p.docOrientation } : {}),
+              ...(p.docUnwarping ? { docUnwarping: p.docUnwarping } : {})
             }
-          : {}),
-        metrics: {
-          detMs: sumDetMs,
-          recMs: sumRecMs,
-          totalMs: totalElapsed,
-          detectedBoxes: p.detectedBoxes,
-          recognizedCount: p.recognizedCount
-        },
-        runtime: {
-          requestedBackend,
-          detProvider: detModel.provider,
-          recProvider: recModel.provider,
-          webgpuAvailable: this.webgpuState.available
-        }
-      })
-    );
+          }
+        : {}),
+      metrics: {
+        detMs: sumDetMs,
+        recMs: sumRecMs,
+        totalMs: totalElapsed,
+        detectedBoxes: p.detectedBoxes,
+        recognizedCount: p.recognizedCount
+      },
+      runtime: {
+        requestedBackend,
+        detProvider: detModel.provider,
+        recProvider: recModel.provider,
+        webgpuAvailable: this.webgpuState.available
+      }
+    }));
 
     // Array input stays 1:1, so batch consumers can zip results back onto their
     // own image list. A single input gets that one result unwrapped.
